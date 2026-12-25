@@ -11,13 +11,12 @@ export const PRICING_PAGE = {
     description:
       "Exclusive full-building buyout includes our full AV system, built-in bar, bridal suite, and on-site coordination support. All 6 spaces: Lounge, Great Hall, Show Room, Courtyard, Cavern & Parlour.",
     includes: "Exclusive all-day access · All 6 spaces",
-    // Weekend rate is the pricing-page weekend rate. Weekday rates follow the
-    // current venue schedule: Monday–Thursday $6,000, Friday $6,500.
+    // Venue rental from the wedding pricing pamphlet: 12-hour full building.
     rates: {
-      monThu: 6000,
-      friday: 6500,
+      monThu: 6500,
+      friday: 8500,
       saturday: 10000,
-      sunday: 10000,
+      sunday: 8500,
     },
   },
   catering: {
@@ -117,7 +116,7 @@ export const PRICING_PAGE = {
       name: "Outside Catering",
       price: 1000,
       priceLabel: "$1,000 flat",
-      description: "Approved vendors only · Includes kitchen access & coordination. Replaces in-house catering.",
+      description: "Weekday option. $1,000 outside catering fee. No kitchen use. Plates and table settings are not included. Rental options are available.",
     },
   },
   beverages: {

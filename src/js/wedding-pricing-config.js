@@ -45,9 +45,9 @@ export const WEDDING_PRICING_CONFIG = {
         capacity: 300,
         includes: 'Lounge, Great Hall, Show Room, Courtyard, Cavern & Parlour',
         pricing: {
-          offPeak:  { monThu: 6000, friday: 6500, saturday: 10000, sunday: 10000 },
-          shoulder: { monThu: 6000, friday: 6500, saturday: 10000, sunday: 10000 },
-          peak:     { monThu: 6000, friday: 6500, saturday: 10000, sunday: 10000 }
+          offPeak:  { monThu: 6500, friday: 8500, saturday: 10000, sunday: 8500 },
+          shoulder: { monThu: 6500, friday: 8500, saturday: 10000, sunday: 8500 },
+          peak:     { monThu: 6500, friday: 8500, saturday: 10000, sunday: 8500 }
         }
       }
     }

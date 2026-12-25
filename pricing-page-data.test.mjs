@@ -42,10 +42,13 @@ test("every catering, beverage, floral, and add-on price on the pricing page is 
   assert.match(html, /25%/);
 });
 
-test("builder venue rates use the new weekday schedule and the pricing-page weekend rate", () => {
-  assert.equal(venueRateForISO("2027-02-01"), 6000); // Monday
-  assert.equal(venueRateForISO("2027-02-04"), 6000); // Thursday
-  assert.equal(venueRateForISO("2027-02-05"), 6500); // Friday
+test("builder venue rates follow the wedding pricing pamphlet", () => {
+  assert.equal(venueRateForISO("2027-02-01"), 6500); // Monday
+  assert.equal(venueRateForISO("2027-02-04"), 6500); // Thursday
+  assert.equal(venueRateForISO("2027-02-05"), 8500); // Friday
   assert.equal(venueRateForISO("2027-02-06"), 10000); // Saturday
-  assert.match(html, /\$10,000/);
+  assert.equal(venueRateForISO("2027-02-07"), 8500); // Sunday
+  const builder = fs.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(builder, /\$8,500/);
+  assert.match(builder, /\$10,000/);
 });
