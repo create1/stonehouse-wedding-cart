@@ -228,7 +228,10 @@ export class WeddingCalculator {
     );
 
     // === SERVICE FEE ===
-    const serviceFee = this.calculateServiceFee(catering.total, beverageTotal);
+    // The weekday outside catering fee is a flat $1,000. Service fee applies to food and bar service.
+    const outsideCatering = cart.catering?.protein1 === "outside";
+    const cateredFood = outsideCatering ? 0 : catering.total;
+    const serviceFee = this.calculateServiceFee(cateredFood, beverageTotal);
 
     // === ADD-ONS ===
     const floralCost = cart.addOns.floral 
@@ -247,11 +250,11 @@ export class WeddingCalculator {
     // === TAX CALCULATION ===
     // Only food & beverage (including service fee) are taxable; all add-ons are tax-free
     const taxableSubtotal =
-      catering.total +
+      cateredFood +
       beverageTotal +
       serviceFee;
 
-    const nonTaxableSubtotal = venueCost + floralCost + djCost + photographyCost + plannerCost;
+    const nonTaxableSubtotal = venueCost + floralCost + djCost + photographyCost + plannerCost + (outsideCatering ? catering.total : 0);
 
     const salesTaxAmount = WeddingPricingHelpers.roundMoney(taxableSubtotal * this.taxRate);
 
@@ -314,7 +317,7 @@ export class WeddingCalculator {
 
       serviceFee: {
         rate: '25%',
-        appliedTo: catering.total + beverageTotal,
+        appliedTo: cateredFood + beverageTotal,
         amount: serviceFee,
         taxable: true
       },

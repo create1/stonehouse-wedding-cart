@@ -26,16 +26,23 @@
   <div class="hero-content">
     <div class="hero-eyebrow">Stone House · Nevada City, CA</div>
     <h1 class="hero-title">Package Builder</h1>
-    <p class="hero-subtitle">Check your date first, see the venue price for that day, then add catering, bar service, and add-ons from the current pricing guide.</p>
+    <p class="hero-subtitle">You can book the venue now and add catering later if you want. Catering, bar service, and add-ons are optional on this estimate.</p>
   </div>
 </div>
 
 <div class="page">
+  <div class="builder-layout">
+  <div class="builder-main">
   <div class="steps" id="steps"></div>
 
   <section class="panel active" data-step="1">
     <div class="section">
       <div class="section-title"><div class="section-title-icon"><i class="fas fa-calendar-alt"></i></div>Check your date</div>
+      <div class="booking-note">
+        <p><strong>Book the venue now.</strong> You can add Stone House catering later if you want. You do not have to choose catering to continue.</p>
+        <p><strong>Weekday outside catering is $1,000.</strong> On Monday through Friday, you can bring in an outside caterer for a $1,000 outside catering fee.</p>
+        <p>No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available.</p>
+      </div>
       <p class="section-lead">Choose a date to see whether it is open and what the venue rental costs. Confirmed bookings are unavailable. Holds are shown separately.</p>
       <div class="cal-nav">
         <button type="button" class="nav-btn" id="prev-month">Previous</button>
@@ -46,7 +53,8 @@
       <div class="cal-grid" id="cal-grid" role="grid" aria-label="Availability calendar"></div>
       <div class="legend">
         <span>Open weekday</span>
-        <span>Weekend · $10,000</span>
+        <span>Friday &amp; Sunday · $8,500</span>
+        <span>Saturday · $10,000</span>
         <span>Hold</span>
         <span>Booked</span>
       </div>
@@ -64,7 +72,10 @@
     </div>
     <div class="actions">
       <span></span>
-      <button type="button" class="btn" id="to-catering" disabled>See catering options</button>
+      <div class="action-pair">
+        <button type="button" class="btn btn-secondary" id="venue-only" disabled>Book the venue only</button>
+        <button type="button" class="btn" id="to-catering" disabled>See catering options</button>
+      </div>
     </div>
   </section>
 
@@ -72,6 +83,10 @@
     <div class="section">
       <div class="section-title"><div class="section-title-icon"><i class="fas fa-utensils"></i></div>Catering</div>
       <p class="section-lead" id="catering-lead"></p>
+      <div class="booking-note" id="catering-note-box">
+        <p>Catering is optional. You can book the venue now and choose catering later.</p>
+        <p id="outside-catering-note">On weekdays, outside catering is available for a $1,000 fee. No kitchen use is allowed. Plates and table settings are included only with our catering. Rental options are available.</p>
+      </div>
       <div class="sub-h">Protein Selection (choose 1 or 2)</div>
       <div class="photo-card-grid c4" id="protein-grid"></div>
       <div class="catering-includes-note"><i class="fas fa-check-circle"></i><span id="catering-note"></span></div>
@@ -82,7 +97,10 @@
     </div>
     <div class="actions">
       <button type="button" class="btn btn-secondary" data-back="1">Back</button>
-      <button type="button" class="btn" data-next="3">Continue to bar service</button>
+      <div class="action-pair">
+        <button type="button" class="btn btn-secondary" id="skip-catering">Skip catering for now</button>
+        <button type="button" class="btn" data-next="3">Continue to bar service</button>
+      </div>
     </div>
   </section>
 
@@ -139,6 +157,21 @@
     </div>
   </section>
 
+  </div>
+
+  <aside class="quote-panel" id="quote-panel" aria-live="polite">
+    <p class="quote-kicker">Your estimate</p>
+    <p class="quote-date" id="summary-date">Select a date</p>
+    <div class="quote-lines" id="quote-lines">
+      <p class="quote-empty">Choose a date to see the venue price and running total.</p>
+    </div>
+    <div class="quote-total">
+      <span>Estimated total</span>
+      <strong id="summary-total">$0</strong>
+    </div>
+  </aside>
+  </div>
+
   <div class="doc-footer">
     <strong>Stone House</strong><br>
     107 Sacramento Street · Nevada City, CA 95959<br>
@@ -148,8 +181,8 @@
 </div>
 
 <div class="summary">
-  <span id="summary-date">Select a date</span>
-  <strong id="summary-total">$0</strong>
+  <span id="summary-date-dock">Select a date</span>
+  <strong id="summary-total-dock">$0</strong>
 </div>
 
 <script type="module" src="src/js/package-builder.js"></script>

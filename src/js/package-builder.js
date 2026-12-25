@@ -74,12 +74,42 @@ function currentQuote() {
   return calculator.calculateCompleteQuote(cartPayload());
 }
 
+function quoteLines(quote) {
+  const lines = [["Venue rental", quote.venue.cost]];
+  if (quote.catering.total) {
+    const cateringName = quote.catering.protein1 === "outside"
+      ? "Outside catering"
+      : [quote.catering.protein1Name, quote.catering.protein2Name].filter(Boolean).join(" and ");
+    lines.push([cateringName ? `Catering · ${cateringName}` : "Catering", quote.catering.total]);
+  }
+  if (quote.beverages.total) lines.push([quote.beverages.packageName || "Bar service", quote.beverages.total]);
+  if (quote.serviceFee.amount) lines.push(["Service fee 25%", quote.serviceFee.amount]);
+  if (quote.addOns.floral.cost) lines.push([quote.addOns.floral.packageName ? `Florals · ${quote.addOns.floral.packageName}` : "Florals", quote.addOns.floral.cost]);
+  if (quote.addOns.photography.cost) lines.push(["Professional Photography", quote.addOns.photography.cost]);
+  if (quote.addOns.weddingPlanner.cost) lines.push(["Event Planning", quote.addOns.weddingPlanner.cost]);
+  if (quote.addOns.dj.cost) lines.push(["DJ Entertainment", quote.addOns.dj.cost]);
+  if (quote.totals.salesTax) lines.push(["Sales tax", quote.totals.salesTax]);
+  return lines;
+}
+
 function renderSummary() {
   const quote = currentQuote();
-  document.getElementById("summary-date").textContent = state.selected
+  const dateLabel = state.selected
     ? `${state.selected.weekday}, ${state.selected.date} · ${state.guestCount} guests`
     : "Select a date";
-  document.getElementById("summary-total").textContent = quote ? money(quote.totals.grandTotal) : "$0";
+  const totalLabel = quote ? money(quote.totals.grandTotal) : "$0";
+  document.getElementById("summary-date").textContent = dateLabel;
+  document.getElementById("summary-total").textContent = totalLabel;
+  document.getElementById("summary-date-dock").textContent = dateLabel;
+  document.getElementById("summary-total-dock").textContent = totalLabel;
+  const lines = document.getElementById("quote-lines");
+  if (!quote) {
+    lines.innerHTML = `<p class="quote-empty">Choose a date to see the venue price and running total.</p>`;
+    return;
+  }
+  lines.innerHTML = quoteLines(quote).map(([label, amount]) => (
+    `<div class="quote-line"><span>${label}</span><span>${money(amount)}</span></div>`
+  )).join("");
 }
 
 function renderSteps() {
@@ -96,6 +126,7 @@ function renderSteps() {
 function showStep(step) {
   state.step = step;
   renderSteps();
+  if (step === 2) renderCatering();
   if (step === 5) renderReview();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -147,15 +178,30 @@ function renderCalendar() {
   }
 }
 
+function isWeekday(item) {
+  return item && item.weekday !== "Saturday" && item.weekday !== "Sunday";
+}
+
+function clearCatering() {
+  state.proteins = [];
+  state.sides = [];
+  state.appetizers = [];
+  state.dessert = false;
+  state.outside = false;
+  state.serviceStyle = "buffet";
+}
+
 function selectDate(item) {
   state.selected = item;
+  if (!isWeekday(item)) state.outside = false;
   const reveal = document.getElementById("price-reveal");
   reveal.hidden = false;
   document.getElementById("selected-date-label").textContent = `${item.weekday}, ${item.date}`;
   document.getElementById("venue-price").textContent = money(venueRateForISO(item.date));
-  document.getElementById("venue-copy").textContent = PRICING_PAGE.venue.description;
+  document.getElementById("venue-copy").textContent = "Venue rental only. Plates and table settings are included only if you use our catering. Rental options are available.";
   document.getElementById("hold-note").hidden = item.state !== "hold";
   document.getElementById("to-catering").disabled = false;
+  document.getElementById("venue-only").disabled = false;
   renderCalendar();
   renderSummary();
 }
@@ -168,7 +214,11 @@ function toggleLimited(list, value, max) {
 
 function renderCatering() {
   document.getElementById("catering-lead").textContent = PRICING_PAGE.catering.lead;
-  document.getElementById("catering-note").textContent = PRICING_PAGE.catering.includesNote;
+  document.getElementById("catering-note").textContent = "Stone House catering includes plates, flatware, and table settings. Those are not included with venue rental alone.";
+  const outsideNote = document.getElementById("outside-catering-note");
+  outsideNote.textContent = isWeekday(state.selected)
+    ? "On this weekday, you can bring an outside caterer for a $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available."
+    : "The $1,000 outside catering fee is for weekday dates. No kitchen use is allowed. Plates and table settings are included only if you use our catering. Rental options are available.";
   document.getElementById("protein-grid").innerHTML = PRICING_PAGE.catering.proteins.map((protein) => `
     <button type="button" class="photo-card${state.proteins.includes(protein.id) ? " selected" : ""}" data-protein="${protein.id}">
       ${protein.badge ? `<div class="photo-card-badge">${protein.badge}</div>` : ""}
@@ -205,10 +255,10 @@ function renderCatering() {
       <div class="ppa-head"><div><div class="ppa-label">${dessert.name}</div><div class="ppa-sub">${dessert.description}</div></div><div class="ppa-price">${money(dessert.pricePerPerson)}/person</div></div>
       <div class="choice-row"><button type="button" class="choice${state.dessert ? " selected" : ""}" data-dessert="1">Add dessert course</button></div>
     </div>
-    <div class="ppa-row">
+    ${isWeekday(state.selected) ? `<div class="ppa-row">
       <div class="ppa-head"><div><div class="ppa-label">${outside.name}</div><div class="ppa-sub">${outside.description}</div></div><div class="ppa-price">${outside.priceLabel}</div></div>
-      <div class="choice-row"><button type="button" class="choice${state.outside ? " selected" : ""}" data-outside="1">Use outside catering</button></div>
-    </div>
+      <div class="choice-row"><button type="button" class="choice${state.outside ? " selected" : ""}" data-outside="1">Pay the $1,000 outside catering fee</button></div>
+    </div>` : ""}
   `;
 }
 
@@ -351,6 +401,19 @@ document.getElementById("guest-count").addEventListener("input", (event) => {
 });
 
 document.getElementById("to-catering").addEventListener("click", () => showStep(2));
+document.getElementById("venue-only").addEventListener("click", () => {
+  clearCatering();
+  state.beverage = null;
+  state.floral = null;
+  state.addOns = { photography: false, weddingPlanner: false, dj: false };
+  showStep(5);
+});
+document.getElementById("skip-catering").addEventListener("click", () => {
+  clearCatering();
+  renderCatering();
+  renderSummary();
+  showStep(3);
+});
 document.querySelectorAll("[data-next]").forEach((button) => {
   button.addEventListener("click", () => showStep(Number(button.dataset.next)));
 });
