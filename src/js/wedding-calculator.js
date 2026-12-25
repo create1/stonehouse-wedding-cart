@@ -118,7 +118,7 @@ export class WeddingCalculator {
     const appetizersTotal = appetizersQty * WEDDING_PRICING_CONFIG.catering.appetizers.pricePerPerson * guestCount;
 
     // Optional dessert
-    const dessertPrice = WEDDING_PRICING_CONFIG.catering.dessert?.pricePerPerson || 12;
+    const dessertPrice = WEDDING_PRICING_CONFIG.catering.dessert?.pricePerPerson;
     const dessertCost = includeDessert ? dessertPrice * guestCount : 0;
 
     return {
@@ -207,6 +207,8 @@ export class WeddingCalculator {
       } else {
         catering = { total: 0, baseCatering: 0, sidesCount: 0, sidesCost: 0, appetizersCount: 0, appetizersCost: 0, dessertCost: 0, avgProteinPrice: 0 };
       }
+    } else if (!cart.catering?.protein1) {
+      catering = { total: 0, baseCatering: 0, sidesCount: 0, sidesCost: 0, appetizersCount: 0, appetizersCost: 0, dessertCost: 0, avgProteinPrice: 0 };
     } else {
       catering = this.calculateCateringTotal(
         cart.guestCount,
@@ -233,10 +235,14 @@ export class WeddingCalculator {
       ? WEDDING_PRICING_CONFIG.addOns.floral.packages.find(p => p.id === cart.addOns.floral)?.price || 0
       : 0;
 
-    const photographyCost = cart.addOns.photography ? 4500 : 0;
-    const djCost = cart.addOns.dj ? 2500 : 0;
+    const photographyCost = cart.addOns.photography
+      ? WEDDING_PRICING_CONFIG.addOns.services.photography.price
+      : 0;
+    const djCost = cart.addOns.dj ? WEDDING_PRICING_CONFIG.addOns.services.dj.price : 0;
 
-    const plannerCost = cart.addOns.weddingPlanner ? 2500 : 0;
+    const plannerCost = cart.addOns.weddingPlanner
+      ? WEDDING_PRICING_CONFIG.addOns.services.weddingPlanner.price
+      : 0;
 
     // === TAX CALCULATION ===
     // Only food & beverage (including service fee) are taxable; all add-ons are tax-free
@@ -529,15 +535,8 @@ export class WeddingCalculator {
     const errors = [];
 
     // Validate date
-    if (!cart.venue.date || !(cart.venue.date instanceof Date)) {
+    if (!cart.venue.date) {
       errors.push('Please select a wedding date');
-    } else {
-      const minDate = new Date();
-      minDate.setDate(minDate.getDate() + WEDDING_PRICING_CONFIG.constraints.advanceBooking.minimumDays);
-      
-      if (cart.venue.date < minDate) {
-        errors.push(WEDDING_PRICING_CONFIG.constraints.advanceBooking.message);
-      }
     }
 
     // Validate guest count
@@ -554,9 +553,9 @@ export class WeddingCalculator {
       errors.push('Please select a venue option');
     }
 
-    // Validate protein selection (must select exactly 2)
-    if (!cart.catering.protein1 || !cart.catering.protein2) {
-      errors.push('Please select exactly 2 protein options for catering');
+    // Catering is optional. If in-house catering is chosen, 1 or 2 proteins are required.
+    if (cart.catering?.protein1 && cart.catering.protein1 !== 'outside' && cart.catering.protein2 === cart.catering.protein1) {
+      errors.push('Choose two different proteins, or only one.');
     }
 
     return {

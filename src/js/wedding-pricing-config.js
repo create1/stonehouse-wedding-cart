@@ -1,8 +1,11 @@
 /**
  * Wedding Pricing Configuration
  * Stone House Venue - Nevada County, California
- * All prices and options for the wedding shopping cart
+ * Catering, beverage, and add-on prices are loaded from pricing-page-data.js,
+ * which is the extract of pricing.html.
  */
+
+import { PRICING_PAGE } from './pricing-page-data.js';
 
 export const WEDDING_PRICING_CONFIG = {
   
@@ -42,9 +45,9 @@ export const WEDDING_PRICING_CONFIG = {
         capacity: 300,
         includes: 'Lounge, Great Hall, Show Room, Courtyard, Cavern & Parlour',
         pricing: {
-          offPeak:  { monThu: 8000, friday: 8000, saturday: 10000, sunday: 10000 },
-          shoulder: { monThu: 8000, friday: 8000, saturday: 10000, sunday: 10000 },
-          peak:     { monThu: 8000, friday: 8000, saturday: 10000, sunday: 10000 }
+          offPeak:  { monThu: 6000, friday: 6500, saturday: 10000, sunday: 10000 },
+          shoulder: { monThu: 6000, friday: 6500, saturday: 10000, sunday: 10000 },
+          peak:     { monThu: 6000, friday: 6500, saturday: 10000, sunday: 10000 }
         }
       }
     }
@@ -476,6 +479,80 @@ export const WEDDING_PRICING_CONFIG = {
   }
 };
 
+function asDate(value) {
+  if (value instanceof Date) return value;
+  const iso = String(value || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return new Date(`${iso}T12:00:00`);
+  return new Date(value);
+}
+
+WEDDING_PRICING_CONFIG.catering.proteins = [
+  ...PRICING_PAGE.catering.proteins.map((protein) => ({
+    id: protein.id,
+    name: protein.name,
+    pricePerPerson: protein.pricePerPerson,
+    description: protein.description,
+    includes: protein.includes,
+    image: protein.image,
+  })),
+  {
+    id: PRICING_PAGE.catering.outsideCatering.id,
+    name: PRICING_PAGE.catering.outsideCatering.name,
+    price: PRICING_PAGE.catering.outsideCatering.price,
+    isFlat: true,
+    description: PRICING_PAGE.catering.outsideCatering.description,
+  },
+];
+WEDDING_PRICING_CONFIG.catering.outsideCateringFee = PRICING_PAGE.catering.outsideCatering.price;
+WEDDING_PRICING_CONFIG.catering.serviceStyles = PRICING_PAGE.catering.serviceStyles.map((style) => ({
+  id: style.id,
+  name: style.name,
+  upcharge: style.upcharge,
+  description: style.description,
+  usesMaxProteinPrice: Boolean(style.usesMaxProteinPrice),
+}));
+WEDDING_PRICING_CONFIG.catering.sides = {
+  pricePerPerson: PRICING_PAGE.catering.sides.pricePerPerson,
+  description: PRICING_PAGE.catering.sides.description,
+  options: PRICING_PAGE.catering.sides.options.map((name) => ({ id: name, name })),
+};
+WEDDING_PRICING_CONFIG.catering.appetizers = {
+  pricePerPerson: PRICING_PAGE.catering.appetizers.pricePerPerson,
+  description: PRICING_PAGE.catering.appetizers.description,
+  options: PRICING_PAGE.catering.appetizers.options.map((name) => ({ id: name, name })),
+};
+WEDDING_PRICING_CONFIG.catering.dessert = {
+  pricePerPerson: PRICING_PAGE.catering.dessert.pricePerPerson,
+  description: PRICING_PAGE.catering.dessert.description,
+  examples: PRICING_PAGE.catering.dessert.options,
+};
+WEDDING_PRICING_CONFIG.beverages.packages = PRICING_PAGE.beverages.packages.map((pkg) => ({
+  id: pkg.id,
+  name: pkg.name,
+  pricePerPerson: pkg.pricePerPerson,
+  duration: pkg.description,
+  includes: pkg.includes,
+  image: pkg.image,
+}));
+WEDDING_PRICING_CONFIG.addOns.floral.packages = PRICING_PAGE.florals.packages.map((pkg) => ({
+  id: pkg.id,
+  name: pkg.name,
+  price: pkg.price,
+  includes: pkg.includes,
+}));
+for (const service of PRICING_PAGE.addOns.services) {
+  WEDDING_PRICING_CONFIG.addOns.services[service.id] = {
+    id: service.id,
+    name: service.name,
+    price: service.price,
+    taxable: false,
+    includes: service.includes,
+  };
+}
+WEDDING_PRICING_CONFIG.fees.serviceFee.rate = PRICING_PAGE.fees.serviceFeeRate;
+WEDDING_PRICING_CONFIG.salesTax.defaultRate = PRICING_PAGE.fees.salesTaxRate;
+WEDDING_PRICING_CONFIG.salesTax.ratesByCity['nevada-city'].rate = PRICING_PAGE.fees.salesTaxRate;
+
 // Helper functions for accessing configuration
 export const WeddingPricingHelpers = {
   
@@ -483,7 +560,7 @@ export const WeddingPricingHelpers = {
    * Get season for a given date
    */
   getSeasonForDate(date) {
-    const month = date.getMonth() + 1; // 1-12
+    const month = asDate(date).getMonth() + 1; // 1-12
     const seasons = WEDDING_PRICING_CONFIG.venue.seasons;
     
     for (const [key, season] of Object.entries(seasons)) {
@@ -499,7 +576,7 @@ export const WeddingPricingHelpers = {
    * Get day tier (monThu, friday, saturday, sunday)
    */
   getDayTier(date) {
-    const day = date.getDay(); // 0=Sunday, 6=Saturday
+    const day = asDate(date).getDay(); // 0=Sunday, 6=Saturday
     
     if (day === 6) return 'saturday';
     if (day === 5) return 'friday';

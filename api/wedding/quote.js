@@ -6,7 +6,7 @@
 const { Resend } = require('resend');
 
 const PROTEIN_NAMES = {
-  vegetarian: 'Vegetarian (Seasonal Vegetable Entrée)',
+  vegetarian: 'Vegetarian',
   chicken:    'Chicken',
   fish:       'Fish',
   steak:      'Steak',
@@ -14,22 +14,24 @@ const PROTEIN_NAMES = {
 };
 
 const BEVERAGE_NAMES = {
-  'beer-wine':      'Beer & Wine Package',
-  'premium':        'Premium Package',
-  'premium-liquor': 'Top Shelf Package',
+  'beer-wine':      'Beer & Wine',
+  'premium':        'Premium',
+  'top-shelf':      'Top Shelf',
+  'premium-liquor': 'Top Shelf',
 };
 
 const BEVERAGE_INCLUDES = {
-  'beer-wine':      ['Domestic & craft beer selection', 'Curated wine selection (red & white)', 'Non-alcoholic beverages', '4-hour bar service'],
-  'premium':        ['Everything in Beer & Wine', 'Premium spirits & mixers', 'Cocktail menu', 'Signature cocktail option', '4-hour bar service'],
-  'premium-liquor': ['Everything in Premium', 'Top-shelf liquors', 'Specialty cocktails', 'Champagne toast', '5-hour bar service'],
+  'beer-wine':      ['Domestic & imported beer', 'Red & white wine', '4-hour bar service', 'Professional bartender'],
+  'premium':        ['Premium beer selection', 'Premium wine selection', 'Full liquor bar', '4-hour bar service'],
+  'top-shelf':      ['Craft beer selection', 'Premium wine selection', 'Top-shelf liquor', '5-hour bar service'],
+  'premium-liquor': ['Craft beer selection', 'Premium wine selection', 'Top-shelf liquor', '5-hour bar service'],
 };
 
 const FLORAL_NAMES = {
-  intimate: 'Intimate Package',
-  classic:  'Classic Package',
-  elegant:  'Elegant Package',
-  luxury:   'Luxury Package',
+  intimate: 'Intimate',
+  classic:  'Classic',
+  elegant:  'Elegant',
+  luxury:   'Luxury',
 };
 
 const FLORAL_PRICES = {
@@ -37,15 +39,24 @@ const FLORAL_PRICES = {
 };
 
 const FLORAL_INCLUDES = {
-  intimate: ['Bridal bouquet', 'Boutonniere', 'Ceremony arch arrangement', 'Centerpieces for up to 8 tables'],
-  classic:  ['Bridal bouquet + 2 bridesmaid bouquets', 'Boutonnieres (up to 4)', 'Ceremony arch arrangement', 'Centerpieces for up to 15 tables', 'Cocktail hour arrangements'],
-  elegant:  ['Full bridal party bouquets & boutonnieres', 'Ceremony arch + aisle décor', 'Centerpieces for up to 20 tables', 'Cocktail hour arrangements', 'Sweetheart table arrangement'],
-  luxury:   ['Complete floral design for entire event', 'Unlimited bridal party florals', 'Grand ceremony installation', 'Premium centerpieces (all tables)', 'Cocktail hour & lounge arrangements', 'Floral designer on-site throughout event'],
+  intimate: ['Bridal bouquet', '4 bridesmaid bouquets', '5 boutonnieres', 'Centerpieces (10 tables)'],
+  classic:  ['Everything in Intimate', 'Ceremony arch flowers', 'Cocktail arrangements', 'Centerpieces (15 tables)'],
+  elegant:  ['Everything in Classic', 'Premium flower varieties', 'Large ceremony installations', 'Centerpieces (25 tables)'],
+  luxury:   ['Everything in Elegant', 'Premium imported flowers', 'Room transformations', 'Ceiling installations'],
 };
 
 const VENUE_NAMES = {
   premiumEventCap: 'Full Building Buyout',
 };
+
+function formatEventDate(value) {
+  const iso = String(value || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 'Not selected';
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+  });
+}
 
 function fmt(n) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n || 0);
@@ -73,9 +84,7 @@ module.exports = async (req, res) => {
 
     const quoteNumber = `WQ-${Date.now().toString(36).toUpperCase()}`;
     const grandTotal  = quote?.totals?.grandTotal || 0;
-    const eventDate   = cart?.venue?.date
-      ? new Date(cart.venue.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
-      : 'Not selected';
+    const eventDate   = formatEventDate(cart?.venue?.date);
 
     if (!process.env.RESEND_API_KEY) {
       console.error('RESEND_API_KEY is not set');
@@ -305,15 +314,15 @@ function buildEmailHTML({ cart, quote, contact, quoteNumber, eventDate, grandTot
     }
     if (hasPhoto) {
       rows += r('Professional Photography', fmt(photoCost),
-        '8 hours of coverage · 2 photographers · 500+ edited images delivered digitally');
+        '8 hours of coverage · 2 photographers · 500+ edited images');
     }
     if (hasPlanner) {
-      rows += r('Event Planning & Coordination', fmt(plannerCost),
-        'Day-of coordination · Timeline management · Vendor communication · Rehearsal direction');
+      rows += r('Event Planning', fmt(plannerCost),
+        'Day-of coordination · Timeline creation · Vendor management');
     }
     if (hasDJ) {
       rows += r('DJ Entertainment', fmt(djCost),
-        '5 hours · Professional sound system · Dance floor lighting · MC services');
+        '5 hours of service · Professional sound system · Dance floor lighting');
     }
   }
 
