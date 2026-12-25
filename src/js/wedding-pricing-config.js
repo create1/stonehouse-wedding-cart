@@ -115,7 +115,7 @@ export const WEDDING_PRICING_CONFIG = {
         price: 1000,
         isFlat: true,
         description: 'Approved vendors only',
-        note: 'Bring your own approved caterer. $1,000 fee includes kitchen access and coordination.',
+        note: 'Weekday option. $1,000 outside catering fee. No kitchen use is allowed. Plates and table settings are included only with Stone House catering. Rental options are available.',
         image: null
       }
     ],

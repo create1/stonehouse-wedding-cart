@@ -249,7 +249,7 @@ function buildEmailHTML({ cart, quote, contact, quoteNumber, eventDate, grandTot
     rows += note('All-inclusive pricing — 25% service fee applies to all food & beverage');
 
   } else if (protein1 === 'outside') {
-    rows += r('Outside Catering', fmt(1000), 'Approved vendor · Kitchen access & coordination included');
+    rows += r('Outside Catering', fmt(1000), 'Weekday outside catering fee. No kitchen use is allowed. Plates and table settings are included only with Stone House catering. Rental options are available.');
 
   } else {
     // Custom catering mode
